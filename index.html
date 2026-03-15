@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To Do List Pro</title>
+<!-- Menggunakan Font Awesome untuk Ikon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Menggunakan Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary-color: #6c5ce7;
+        --secondary-color: #a29bfe;
+        --bg-color: #dfe6e9;
+        --text-color: #2d3436;
+        --white: #ffffff;
+        --danger: #ff7675;
+        --success: #00b894;
+        --gray: #b2bec3;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .container {
+        background: var(--white);
+        width: 100%;
+        max-width: 400px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        color: var(--text-color);
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        flex: 1;
+        padding: 12px 15px;
+        border: 2px solid #eee;
+        border-radius: 10px;
+        outline: none;
+        transition: border-color 0.3s;
+        font-size: 14px;
+    }
+
+    input:focus {
+        border-color: var(--primary-color);
+    }
+
+    .add-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s;
+    }
+
+    .add-btn:hover {
+        background: #5649c0;
+    }
+
+    ul {
+        list-style: none;
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    /* Scrollbar styling */
+    ul::-webkit-scrollbar {
+        width: 5px;
+    }
+    ul::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 5px;
+    }
+
+    li {
+        background: #f9f9f9;
+        border-bottom: 1px solid #eee;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    li:hover {
+        transform: translateX(5px);
+        background: #f1f1f1;
+    }
+
+    /* Gaya untuk tugas yang sudah selesai */
+    li.completed span {
+        text-decoration: line-through;
+        color: var(--gray);
+    }
+
+    li.completed .check-circle {
+        color: var(--success);
+        border-color: var(--success);
+    }
+
+    .task-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        cursor: pointer; /* Menunjukkan bahwa area ini bisa diklik */
+    }
+
+    /* Custom Checkbox Icon */
+    .check-circle {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--gray);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: white;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    li.completed .check-circle i {
+        display: block;
+    }
+
+    .check-circle i {
+        display: none;
+    }
+
+    .actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 14px;
+        padding: 5px;
+        border-radius: 5px;
+        transition: background 0.2s;
+    }
+
+    .edit-btn { color: var(--primary-color); }
+    .edit-btn:hover { background: #e0e0ff; }
+
+    .delete-btn { color: var(--danger); }
+    .delete-btn:hover { background: #ffe0e0; }
+
+    .footer {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #636e72;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+    }
+
+    .clear-btn {
+        background: none;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 11px;
+    }
+
+    .clear-btn:hover {
+        background: var(--danger);
+        color: white;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2><i class="fas fa-clipboard-list"></i> To Do List</h2>
+
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Apa rencana hari ini?">
+        <button class="add-btn" onclick="addTask()"><i class="fas fa-plus"></i></button>
+    </div>
+
+    <ul id="taskList">
+        <!-- List item akan muncul di sini -->
+    </ul>
+
+    <div class="footer">
+        <span id="taskCount">0 Tugas Tersisa</span>
+        <button class="clear-btn" onclick="clearAll()">Hapus Semua</button>
+    </div>
+</div>
+
+<script>
+
+// Mengambil data dari Local Storage saat halaman dimuat
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+// Fungsi untuk menyimpan ke Local Storage
+function saveLocal() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    renderTasks();
+}
+
+// Fungsi Render (Menampilkan) Tugas
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    const countSpan = document.getElementById("taskCount");
+    list.innerHTML = "";
+    
+    let pendingCount = 0;
+
+    tasks.forEach((task, index) => {
+        if (!task.completed) pendingCount++;
+
+        let li = document.createElement("li");
+        if (task.completed) {
+            li.classList.add("completed");
+        }
+
+        // Struktur HTML baru dengan ikon centang custom
+        li.innerHTML = `
+            <div class="task-content" onclick="toggleComplete(${index})">
+                <div class="check-circle">
+                    <i class="fas fa-check"></i>
+                </div>
+                <span>${task.text}</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn edit-btn" onclick="editTask(event, ${index})" title="Edit"><i class="fas fa-pen"></i></button>
+                <button class="action-btn delete-btn" onclick="deleteTask(event, ${index})" title="Hapus"><i class="fas fa-trash"></i></button>
+            </div>
+        `;
+        list.appendChild(li);
+    });
+
+    countSpan.innerText = `${pendingCount} Tugas Tersisa`;
+}
+
+// Fungsi Tambah Tugas
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let taskText = input.value.trim();
+
+    if (taskText === "") {
+        alert("Masukkan tugas terlebih dahulu!");
+        return;
+    }
+
+    tasks.push({ text: taskText, completed: false });
+    input.value = "";
+    saveLocal();
+}
+
+// Fungsi Hapus Tugas
+// Perhatikan parameter 'event' ditambahkan agar klik tidak tembus ke toggleComplete
+function deleteTask(event, index) {
+    event.stopPropagation(); // Mencegah trigger fungsi lain
+    tasks.splice(index, 1);
+    saveLocal();
+}
+
+// Fungsi Toggle Selesai/Belum (Fitur Ceklis)
+function toggleComplete(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveLocal();
+}
+
+// Fungsi Edit Tugas
+function editTask(event, index) {
+    event.stopPropagation(); // Mencegah trigger fungsi lain
+    let newText = prompt("Edit tugas:", tasks[index].text);
+    if (newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        saveLocal();
+    }
+}
+
+// Fungsi Hapus Semua
+function clearAll() {
+    if(confirm("Yakin ingin menghapus semua tugas?")) {
+        tasks = [];
+        saveLocal();
+    }
+}
+
+// Support tombol Enter
+document.getElementById("taskInput").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// Render awal saat loading
+renderTasks();
+
+</script>
+
+</body>
+</html>
